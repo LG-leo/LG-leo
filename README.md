@@ -1,7 +1,15 @@
 <!-- 头部问候与动态徽章 -->
 <div align="center">
   
-# 👋 Hi, I'm LG-leo
+### 👋 Announation: My Claude Account is already being suspended! 
+
+> I cannot believe what my eyes see ?what? Because I am a "child" so I cannot using Claude?
+>
+> Because I just say:"IG" and "that is important for my exam"
+
+![alt text](<picture/截屏2026-12-11 13.54.57.png>)
+
+- 配文：祝克劳德早日倒闭
   
 [![GitHub followers](https://img.shields.io/github/followers/LG-leo?style=social)](https://github.com/LG-leo)
 [![GitHub stars](https://img.shields.io/github/stars/LG-leo?style=social)](https://github.com/LG-leo)
