@@ -30,6 +30,10 @@ I'm rebuilding **IGCSE & AP** textbooks...
 
 ---
 
+[制作所有IG/AP类REPO流程文档](https://github.com/LG-leo/LG-leo/blob/main/self-study.md)
+
+---
+
 <div align="center">
   <i>～～～～～～～～～～</i>
 </div>
