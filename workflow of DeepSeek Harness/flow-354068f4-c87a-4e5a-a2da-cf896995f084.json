@@ -1,0 +1,238 @@
+{
+  "id": "flow-354068f4-c87a-4e5a-a2da-cf896995f084",
+  "version": 1,
+  "name": "DSF-IG/AP Note 3 - 考纲AO2与考频",
+  "description": "Read the syllabus for its AO2 demands, correct them with REAL AO2 and KNOWLEDGE IN EXAM from the papers, and turn them into exam frequency, topic frequency and cross-topic links. Trigger: the user asks for exam-frequency weighting or cross-topic mapping of a subject. Deliverable: AO2 list, two frequency tables and one cross-topic map.",
+  "language": "zh",
+  "skillSlug": "igap-note-ao2-frequency",
+  "rsi": {
+    "benchmark": "Frequency figures are derived from the supplied papers and knowledge list with a stated sample; each AO2 and each topic is ranked and cross-topic links name their source topic and AO2.",
+    "metric": "citation coverage of every frequency claim",
+    "loss": "1 - pass rate",
+    "target": 0,
+    "window": 2
+  },
+  "nodes": [
+    {
+      "id": "in-syllabus",
+      "kind": "input",
+      "position": {
+        "x": 36.69562001449457,
+        "y": 30.14078795509579
+      },
+      "data": {
+        "label": "考纲 Syllabus",
+        "instructions": "Provide the subject syllabus (official document or its markdown), with subject code, exam years and file path.",
+        "workspace": "01-考纲-syllabus"
+      }
+    },
+    {
+      "id": "in-real-ao2",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 260
+      },
+      "data": {
+        "label": "Real AO2",
+        "instructions": "Provide the REAL AO2 list produced by the past-paper step, with the papers and years it came from.",
+        "workspace": "02-real-ao2"
+      }
+    },
+    {
+      "id": "in-exam-knowledge",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 420
+      },
+      "data": {
+        "label": "Knowledge in Exam",
+        "instructions": "Provide the KNOWLEDGE IN EXAM list produced by the past-paper step, with the papers and years it came from.",
+        "workspace": "03-knowledge-in-exam"
+      }
+    },
+    {
+      "id": "read-ao2",
+      "kind": "agent",
+      "position": {
+        "x": 285,
+        "y": 31.030792879558568
+      },
+      "data": {
+        "label": "AO2 (read from syllabus)",
+        "prompt": "Source document of this step: the syllabus handed in at 考纲 Syllabus.\n\nRead the syllabus for its AO2 demands: what the syllabus itself asks the candidate to do (assessment objectives and their wording), plus the syllabus points those demands attach to. Quote the syllabus wording and keep the syllabus numbering.\n\nBenchmark gate, all observable: every AO2 statement is quoted from the syllabus; each one names the syllabus numbering it attaches to; the full AO2 set of the syllabus is covered.",
+        "workspace": "04-ao2-read-from-syllabus"
+      }
+    },
+    {
+      "id": "ao2-fixed",
+      "kind": "agent",
+      "position": {
+        "x": 529.6970196001829,
+        "y": 120
+      },
+      "data": {
+        "label": "AO2 fixed by real paper",
+        "prompt": "Source documents of this step: AO2 (read from syllabus) from the previous step, plus Real AO2 and Knowledge in Exam from the inputs.\n\nFix the syllabus AO2 list against the real papers: keep the syllabus AO2 as the frame, then mark for each AO2 which real AO2 wording and which examined knowledge in the supplied papers actually exercise it. Record anything the papers exercise that the syllabus AO2 framing does not cover.\n\nBenchmark gate, all observable: every AO2 entry cites its syllabus numbering; every correction cites a paper reference (year/paper/question) from Real AO2 or Knowledge in Exam; unexercised AO2 and unlisted paper demands are both stated.",
+        "workspace": "05-ao2-fixed-by-real-paper"
+      }
+    },
+    {
+      "id": "freq-exam",
+      "kind": "agent",
+      "position": {
+        "x": 774.6427088981873,
+        "y": 40
+      },
+      "data": {
+        "label": "Frequency in exam",
+        "prompt": "Source document of this step: AO2 fixed by real paper.\n\nTurn the corrected AO2 list into exam frequency: for every AO2, how many times the supplied papers demand it, out of how many papers, with the paper references that justify the count. State the sample (papers and years used) and the counting rule you applied.\n\nBenchmark gate, all observable: every count lists the papers that justify it; the sample and counting rule are written down; no AO2 has a count without references.",
+        "workspace": "06-frequency-in-exam"
+      }
+    },
+    {
+      "id": "freq-topic",
+      "kind": "agent",
+      "position": {
+        "x": 775,
+        "y": 221.09420399930133
+      },
+      "data": {
+        "label": "Frequency of topic in exam",
+        "prompt": "Source document of this step: AO2 fixed by real paper.\n\nAggregate to topic level: for every syllabus topic (syllabus numbering kept), how much of the supplied papers it carries, with the paper references that justify it. State the sample and the counting rule.\n\nBenchmark gate, all observable: every topic names its syllabus numbering; every figure lists its justifying papers; the sample and counting rule are written down.",
+        "workspace": "07-frequency-of-topic-in-exam"
+      }
+    },
+    {
+      "id": "cross-topic",
+      "kind": "agent",
+      "position": {
+        "x": 1019.1383994880201,
+        "y": -192.6012576297967
+      },
+      "data": {
+        "label": "Cross topic",
+        "prompt": "Source document of this step: Frequency in exam, plus the AO2 fixed by real paper list it was built from.\n\nDerive the CROSS TOPIC map: which topics the high-frequency AO2 need together, i.e. the combinations the papers actually set in one question. Record the question reference for every link and the topics it joins.\n\nBenchmark gate, all observable: every link cites a question reference; every link names both topics; the map is ordered by the exam frequency of the AO2 it rests on.",
+        "workspace": "08-cross-topic"
+      }
+    },
+    {
+      "id": "out-freq-exam",
+      "kind": "output",
+      "position": {
+        "x": 1265,
+        "y": 40
+      },
+      "data": {
+        "label": "Frequency in exam table",
+        "instructions": "Deliverable: the exam-frequency table with its sample, counting rule and references, and its file path.",
+        "workspace": "09-frequency-in-exam-table"
+      }
+    },
+    {
+      "id": "out-freq-topic",
+      "kind": "output",
+      "position": {
+        "x": 1265.2935122623228,
+        "y": 220
+      },
+      "data": {
+        "label": "Topic frequency table",
+        "instructions": "Deliverable: the topic-frequency table with its sample, counting rule and references, and its file path.",
+        "workspace": "10-topic-frequency-table"
+      }
+    },
+    {
+      "id": "out-cross-topic",
+      "kind": "output",
+      "position": {
+        "x": 1267.2818211361225,
+        "y": -192.61072576729106
+      },
+      "data": {
+        "label": "Cross-topic map",
+        "instructions": "Deliverable: the cross-topic map with question references and its file path.",
+        "workspace": "11-cross-topic-map"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-in-syllabus-read-ao2-1",
+      "source": "in-syllabus",
+      "target": "read-ao2"
+    },
+    {
+      "id": "e-read-ao2-ao2-fixed-2",
+      "source": "read-ao2",
+      "target": "ao2-fixed"
+    },
+    {
+      "id": "e-in-real-ao2-ao2-fixed-3",
+      "source": "in-real-ao2",
+      "target": "ao2-fixed"
+    },
+    {
+      "id": "e-in-exam-knowledge-ao2-fixed-4",
+      "source": "in-exam-knowledge",
+      "target": "ao2-fixed"
+    },
+    {
+      "id": "e-ao2-fixed-freq-exam-5",
+      "source": "ao2-fixed",
+      "target": "freq-exam"
+    },
+    {
+      "id": "e-ao2-fixed-freq-topic-6",
+      "source": "ao2-fixed",
+      "target": "freq-topic"
+    },
+    {
+      "id": "e-freq-exam-cross-topic-7",
+      "source": "freq-exam",
+      "target": "cross-topic"
+    },
+    {
+      "id": "e-freq-exam-out-freq-exam-8",
+      "source": "freq-exam",
+      "target": "out-freq-exam"
+    },
+    {
+      "id": "e-freq-topic-out-freq-topic-9",
+      "source": "freq-topic",
+      "target": "out-freq-topic"
+    },
+    {
+      "id": "e-cross-topic-out-cross-topic-10",
+      "source": "cross-topic",
+      "target": "out-cross-topic"
+    }
+  ],
+  "inputs": [
+    "in-syllabus",
+    "in-real-ao2",
+    "in-exam-knowledge"
+  ],
+  "outputs": [
+    "out-freq-exam",
+    "out-freq-topic",
+    "out-cross-topic"
+  ],
+  "skillDoc": "SKILL.md",
+  "workflowDoc": "WORKFLOW.md",
+  "docs": {
+    "in-syllabus": "01-考纲-syllabus/STEP.md",
+    "in-real-ao2": "02-real-ao2/STEP.md",
+    "in-exam-knowledge": "03-knowledge-in-exam/STEP.md",
+    "read-ao2": "04-ao2-read-from-syllabus/STEP.md",
+    "ao2-fixed": "05-ao2-fixed-by-real-paper/STEP.md",
+    "freq-exam": "06-frequency-in-exam/STEP.md",
+    "freq-topic": "07-frequency-of-topic-in-exam/STEP.md",
+    "cross-topic": "08-cross-topic/STEP.md",
+    "out-freq-exam": "09-frequency-in-exam-table/STEP.md",
+    "out-freq-topic": "10-topic-frequency-table/STEP.md",
+    "out-cross-topic": "11-cross-topic-map/STEP.md"
+  },
+  "workflowContent": "# DSF-IG/AP Note 3 - 考纲AO2与考频\n\nRead the syllabus for its AO2 demands, correct them with REAL AO2 and KNOWLEDGE IN EXAM from the papers, and turn them into exam frequency, topic frequency and cross-topic links. Trigger: the user asks for exam-frequency weighting or cross-topic mapping of a subject. Deliverable: AO2 list, two frequency tables and one cross-topic map.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-354068f4-c87a-4e5a-a2da-cf896995f084`\n- Format version: `1`\n- Nodes: 11\n\n## RSI\n\n- Benchmark gate: Frequency figures are derived from the supplied papers and knowledge list with a stated sample; each AO2 and each topic is ranked and cross-topic links name their source topic and AO2.\n- Metric: citation coverage of every frequency claim\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [考纲 Syllabus](01-考纲-syllabus/STEP.md) `in-syllabus` (input) · start\n2. [Real AO2](02-real-ao2/STEP.md) `in-real-ao2` (input) · start\n3. [Knowledge in Exam](03-knowledge-in-exam/STEP.md) `in-exam-knowledge` (input) · start\n4. [AO2 (read from syllabus)](04-ao2-read-from-syllabus/STEP.md) `read-ao2` (agent) · from 考纲 Syllabus\n5. [AO2 fixed by real paper](05-ao2-fixed-by-real-paper/STEP.md) `ao2-fixed` (agent) · from AO2 (read from syllabus), Real AO2, Knowledge in Exam\n6. [Frequency in exam](06-frequency-in-exam/STEP.md) `freq-exam` (agent) · from AO2 fixed by real paper\n7. [Frequency of topic in exam](07-frequency-of-topic-in-exam/STEP.md) `freq-topic` (agent) · from AO2 fixed by real paper\n8. [Cross topic](08-cross-topic/STEP.md) `cross-topic` (agent) · from Frequency in exam\n9. [Frequency in exam table](09-frequency-in-exam-table/STEP.md) `out-freq-exam` (output) · from Frequency in exam\n10. [Topic frequency table](10-topic-frequency-table/STEP.md) `out-freq-topic` (output) · from Frequency of topic in exam\n11. [Cross-topic map](11-cross-topic-map/STEP.md) `out-cross-topic` (output) · from Cross topic\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nRequire evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi. On iterate rewrite the full workflow and affected steps, never append lessons. On confirm reassess without edits. On stabilize stop editing until inputs or conditions change."
+}

@@ -1,0 +1,192 @@
+{
+  "id": "flow-ea3eb092-8608-4729-83b5-1122e2e0f63c",
+  "version": 1,
+  "name": "DSF-IG/AP Note 4 - 定稿预览",
+  "description": "Revise the ORIGIN NOTE again and again against exam frequency, REAL AO2 and KNOWLEDGE IN EXAM until the preview passes its benchmark gate, then deliver FINAL NOTE (PREVIEW). Trigger: the user asks for the exam-weighted final version of an origin note. Deliverable: FINAL NOTE (PREVIEW) with a revision trace.",
+  "language": "zh",
+  "skillSlug": "igap-note-final-preview",
+  "rsi": {
+    "benchmark": "FINAL NOTE (PREVIEW) is the ORIGIN NOTE revised against exam frequency, real AO2 wording and examined knowledge, with every revision traceable to one of those three sources.",
+    "metric": "revision coverage of high-frequency items",
+    "loss": "1 - pass rate",
+    "target": 0,
+    "window": 2
+  },
+  "nodes": [
+    {
+      "id": "in-origin",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 40
+      },
+      "data": {
+        "label": "Origin Note",
+        "instructions": "Provide the ORIGIN NOTE (the extended note built from the syllabus) with its file path.",
+        "workspace": "01-origin-note"
+      }
+    },
+    {
+      "id": "in-freq",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 180
+      },
+      "data": {
+        "label": "Frequency in exam",
+        "instructions": "Provide the Frequency in exam table with its sample and counting rule.",
+        "workspace": "02-frequency-in-exam"
+      }
+    },
+    {
+      "id": "in-real-ao2",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 320
+      },
+      "data": {
+        "label": "Real AO2",
+        "instructions": "Provide the REAL AO2 list quoted from the papers.",
+        "workspace": "03-real-ao2"
+      }
+    },
+    {
+      "id": "in-exam-knowledge",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 460
+      },
+      "data": {
+        "label": "Knowledge in Exam",
+        "instructions": "Provide the KNOWLEDGE IN EXAM list quoted from the papers.",
+        "workspace": "04-knowledge-in-exam"
+      }
+    },
+    {
+      "id": "revise-note",
+      "kind": "agent",
+      "position": {
+        "x": 356.5241365431098,
+        "y": 313.9243918309079
+      },
+      "data": {
+        "label": "Revise: Final Note (preview)",
+        "prompt": "Source documents of this step: the ORIGIN NOTE, plus on every retry the previous FINAL NOTE (PREVIEW) sent back by the check step. The corrections come from Frequency in exam, Real AO2 and Knowledge in Exam.\n\nRevise the ORIGIN NOTE into FINAL NOTE (PREVIEW), again and again against those three sources: put first what the exam frequency puts first, reword explanations to the AO2 wording the papers use, add what the papers actually examine, and mark what they never examine. Keep the syllabus numbering, the Core / Supplement labels and every heading of the origin note. Never delete syllabus content silently - mark it as not examined instead.\n\nBenchmark gate, all observable: every change names which of the three sources it came from; numbering and labels are unchanged from the origin note; no origin-note heading disappears without an explicit mark.\n\nHand off the preview path and the revision trace.",
+        "workspace": "05-revise-final-note-preview"
+      }
+    },
+    {
+      "id": "check-complete",
+      "kind": "agent",
+      "position": {
+        "x": 674.4669909292593,
+        "y": 281.629269539862
+      },
+      "data": {
+        "label": "Check: Final Note (preview)",
+        "prompt": "Source document of this step: FINAL NOTE (PREVIEW) written by Revise: Final Note (preview).\n\nCheck it against the hard checks and return one JSON Boolean: true only when every check passes with evidence, otherwise false.\nHard checks: (1) syllabus numbering and Core / Supplement labels are unchanged from the ORIGIN NOTE; (2) every origin-note heading is present and any dropped content is marked explicitly; (3) every revision is traceable to Frequency in exam, Real AO2 or Knowledge in Exam; (4) no claim contradicts the syllabus.\n\nBenchmark gate: next to the Boolean, name the failed check and its evidence. Emit the Boolean as JSON, never as prose.",
+        "workspace": "06-check-final-note-preview"
+      }
+    },
+    {
+      "id": "gate-complete",
+      "kind": "condition",
+      "position": {
+        "x": 997.1633890980379,
+        "y": 114.36181634704569
+      },
+      "data": {
+        "label": "Complete?",
+        "gateType": "ifElse",
+        "predicate": "truthy",
+        "instructions": "IF/ELSE gate on the JSON Boolean returned by Check: Final Note (preview). true -> deliver FINAL NOTE (PREVIEW); false -> the bounded feedback edge sends the run back to Revise: Final Note (preview).",
+        "workspace": "07-complete"
+      }
+    },
+    {
+      "id": "out-final",
+      "kind": "output",
+      "position": {
+        "x": 1337.2631270891247,
+        "y": 117.52822762872594
+      },
+      "data": {
+        "label": "Final Note (preview)",
+        "instructions": "Deliverable: FINAL NOTE (PREVIEW) plus the revision trace that maps each edit to its source (frequency, real AO2, examined knowledge). The outright FINAL NOTE is produced after the first-pass learning feedback and is outside this workflow.",
+        "workspace": "08-final-note-preview"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-in-origin-revise-note-1",
+      "source": "in-origin",
+      "target": "revise-note"
+    },
+    {
+      "id": "e-in-freq-revise-note-2",
+      "source": "in-freq",
+      "target": "revise-note"
+    },
+    {
+      "id": "e-in-real-ao2-revise-note-3",
+      "source": "in-real-ao2",
+      "target": "revise-note"
+    },
+    {
+      "id": "e-in-exam-knowledge-revise-note-4",
+      "source": "in-exam-knowledge",
+      "target": "revise-note"
+    },
+    {
+      "id": "e-revise-note-check-complete-5",
+      "source": "revise-note",
+      "target": "check-complete"
+    },
+    {
+      "id": "e-check-complete-gate-complete-6",
+      "source": "check-complete",
+      "target": "gate-complete"
+    },
+    {
+      "id": "e-gate-complete-out-final-7",
+      "source": "gate-complete",
+      "target": "out-final",
+      "sourceHandle": "true"
+    },
+    {
+      "id": "e-gate-complete-revise-note-8",
+      "source": "gate-complete",
+      "target": "revise-note",
+      "feedback": {
+        "maxIterations": 4,
+        "exitCondition": "Check: Final Note (preview) returns JSON true: every hard check of the preview passes with evidence."
+      }
+    }
+  ],
+  "inputs": [
+    "in-origin",
+    "in-freq",
+    "in-real-ao2",
+    "in-exam-knowledge"
+  ],
+  "outputs": [
+    "out-final"
+  ],
+  "skillDoc": "SKILL.md",
+  "workflowDoc": "WORKFLOW.md",
+  "docs": {
+    "in-origin": "01-origin-note/STEP.md",
+    "in-freq": "02-frequency-in-exam/STEP.md",
+    "in-real-ao2": "03-real-ao2/STEP.md",
+    "in-exam-knowledge": "04-knowledge-in-exam/STEP.md",
+    "revise-note": "05-revise-final-note-preview/STEP.md",
+    "check-complete": "06-check-final-note-preview/STEP.md",
+    "gate-complete": "07-complete/STEP.md",
+    "out-final": "08-final-note-preview/STEP.md"
+  },
+  "workflowContent": "# DSF-IG/AP Note 4 - 定稿预览\n\nRevise the ORIGIN NOTE again and again against exam frequency, REAL AO2 and KNOWLEDGE IN EXAM until the preview passes its benchmark gate, then deliver FINAL NOTE (PREVIEW). Trigger: the user asks for the exam-weighted final version of an origin note. Deliverable: FINAL NOTE (PREVIEW) with a revision trace.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-ea3eb092-8608-4729-83b5-1122e2e0f63c`\n- Format version: `1`\n- Nodes: 8\n\n## RSI\n\n- Benchmark gate: FINAL NOTE (PREVIEW) is the ORIGIN NOTE revised against exam frequency, real AO2 wording and examined knowledge, with every revision traceable to one of those three sources.\n- Metric: revision coverage of high-frequency items\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Origin Note](01-origin-note/STEP.md) `in-origin` (input) · start\n2. [Frequency in exam](02-frequency-in-exam/STEP.md) `in-freq` (input) · start\n3. [Real AO2](03-real-ao2/STEP.md) `in-real-ao2` (input) · start\n4. [Knowledge in Exam](04-knowledge-in-exam/STEP.md) `in-exam-knowledge` (input) · start\n5. [Revise: Final Note (preview)](05-revise-final-note-preview/STEP.md) `revise-note` (agent) · from Origin Note, Frequency in exam, Real AO2, Knowledge in Exam\n6. [Check: Final Note (preview)](06-check-final-note-preview/STEP.md) `check-complete` (agent) · from Revise: Final Note (preview)\n7. [Complete?](07-complete/STEP.md) `gate-complete` (condition:ifElse) · from Check: Final Note (preview)\n8. [Final Note (preview)](08-final-note-preview/STEP.md) `out-final` (output) · from Complete?\n\n## Bounded feedback loops\n\n> The Session checks the exit condition before each retry. Stop and report failure at the limit. Feedback edges are excluded from single-pass gate evaluation.\n\n- **Complete? -> Revise: Final Note (preview)** · up to 4 retries · exit when Check: Final Note (preview) returns JSON true: every hard check of the preview passes with evidence.\n\n## Logic gate contract\n\n> Each incoming edge supplies an operand. Apply the predicates before evaluating the truth table.\n\n- **Complete?** · `ifElse` · `A` · inputs: Check: Final Note (preview) [truthy] · output: true -> out-final\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nRequire evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi. On iterate rewrite the full workflow and affected steps, never append lessons. On confirm reassess without edits. On stabilize stop editing until inputs or conditions change."
+}

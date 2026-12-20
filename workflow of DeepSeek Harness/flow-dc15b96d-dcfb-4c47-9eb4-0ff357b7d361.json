@@ -1,0 +1,121 @@
+{
+  "id": "flow-dc15b96d-dcfb-4c47-9eb4-0ff357b7d361",
+  "version": 1,
+  "name": "DSF-IG/AP Note 2 - 真题解剖",
+  "description": "Dissect the real question papers of a subject into REAL AO2 and KNOWLEDGE IN EXAM. Trigger: the user asks to mine past papers while building an IG/AP note. Deliverable: two markdown lists, every item quoted from a paper with year/paper/question reference.",
+  "language": "zh",
+  "skillSlug": "igap-note-pastpaper",
+  "rsi": {
+    "benchmark": "Every extracted item carries a real paper reference and quotes the paper wording; both REAL AO2 and KNOWLEDGE IN EXAM deliverables exist.",
+    "metric": "cited-item precision on held-out papers",
+    "loss": "1 - pass rate",
+    "target": 0,
+    "window": 2
+  },
+  "nodes": [
+    {
+      "id": "input",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 80
+      },
+      "data": {
+        "label": "真题卷 Real Question Paper",
+        "instructions": "Provide the past question papers (real question papers of the subject, with year and paper number). Record the papers used, their years and the paths of the files you are reading.",
+        "workspace": "01-真题卷-real-question-paper"
+      }
+    },
+    {
+      "id": "real-ao2",
+      "kind": "agent",
+      "position": {
+        "x": 285.86481938695186,
+        "y": 21.15648304340976
+      },
+      "data": {
+        "label": "Real AO2",
+        "prompt": "Source document of this step: the past question papers handed in at Input.\n\nExtract REAL AO2 from the papers: the assessment-objective-2 demand as the paper itself words it (the command word, what the candidate is asked to do), quoted verbatim. Group the entries by paper and keep year/paper/question reference for every entry.\n\nBenchmark gate, all observable: every entry quotes the paper wording verbatim; every entry names year, paper and question number; entries are grouped by paper and cover every AO2 question found.",
+        "workspace": "02-real-ao2"
+      }
+    },
+    {
+      "id": "exam-knowledge",
+      "kind": "agent",
+      "position": {
+        "x": 285,
+        "y": 180
+      },
+      "data": {
+        "label": "Knowledge in Exam",
+        "prompt": "Source document of this step: the past question papers handed in at Input.\n\nExtract KNOWLEDGE IN EXAM: the knowledge each question actually tests, written as the syllabus-level statement the paper exercises. Keep year/paper/question reference for every entry so the same statement found in several papers is visible as a repeat.\n\nBenchmark gate, all observable: every entry names year, paper and question number; every question in the supplied papers is covered by at least one entry; entries are phrased as knowledge statements, not as answer text.",
+        "workspace": "03-knowledge-in-exam"
+      }
+    },
+    {
+      "id": "out-ao2",
+      "kind": "output",
+      "position": {
+        "x": 530,
+        "y": 20.244434061534225
+      },
+      "data": {
+        "label": "Real AO2 list",
+        "instructions": "Deliverable: the REAL AO2 markdown list, with the papers and years it was extracted from and the file path.",
+        "workspace": "04-real-ao2-list"
+      }
+    },
+    {
+      "id": "out-exam-knowledge",
+      "kind": "output",
+      "position": {
+        "x": 530,
+        "y": 180
+      },
+      "data": {
+        "label": "Knowledge in Exam list",
+        "instructions": "Deliverable: the KNOWLEDGE IN EXAM markdown list, with the papers and years it was extracted from and the file path.",
+        "workspace": "05-knowledge-in-exam-list"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-input-real-ao2-1",
+      "source": "input",
+      "target": "real-ao2"
+    },
+    {
+      "id": "e-input-exam-knowledge-2",
+      "source": "input",
+      "target": "exam-knowledge"
+    },
+    {
+      "id": "e-real-ao2-out-ao2-3",
+      "source": "real-ao2",
+      "target": "out-ao2"
+    },
+    {
+      "id": "e-exam-knowledge-out-exam-knowledge-4",
+      "source": "exam-knowledge",
+      "target": "out-exam-knowledge"
+    }
+  ],
+  "inputs": [
+    "input"
+  ],
+  "outputs": [
+    "out-ao2",
+    "out-exam-knowledge"
+  ],
+  "skillDoc": "SKILL.md",
+  "workflowDoc": "WORKFLOW.md",
+  "docs": {
+    "input": "01-真题卷-real-question-paper/STEP.md",
+    "real-ao2": "02-real-ao2/STEP.md",
+    "exam-knowledge": "03-knowledge-in-exam/STEP.md",
+    "out-ao2": "04-real-ao2-list/STEP.md",
+    "out-exam-knowledge": "05-knowledge-in-exam-list/STEP.md"
+  },
+  "workflowContent": "# DSF-IG/AP Note 2 - 真题解剖\n\nDissect the real question papers of a subject into REAL AO2 and KNOWLEDGE IN EXAM. Trigger: the user asks to mine past papers while building an IG/AP note. Deliverable: two markdown lists, every item quoted from a paper with year/paper/question reference.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-dc15b96d-dcfb-4c47-9eb4-0ff357b7d361`\n- Format version: `1`\n- Nodes: 5\n\n## RSI\n\n- Benchmark gate: Every extracted item carries a real paper reference and quotes the paper wording; both REAL AO2 and KNOWLEDGE IN EXAM deliverables exist.\n- Metric: cited-item precision on held-out papers\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [真题卷 Real Question Paper](01-真题卷-real-question-paper/STEP.md) `input` (input) · start\n2. [Real AO2](02-real-ao2/STEP.md) `real-ao2` (agent) · from 真题卷 Real Question Paper\n3. [Knowledge in Exam](03-knowledge-in-exam/STEP.md) `exam-knowledge` (agent) · from 真题卷 Real Question Paper\n4. [Real AO2 list](04-real-ao2-list/STEP.md) `out-ao2` (output) · from Real AO2\n5. [Knowledge in Exam list](05-knowledge-in-exam-list/STEP.md) `out-exam-knowledge` (output) · from Knowledge in Exam\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nRequire evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi. On iterate rewrite the full workflow and affected steps, never append lessons. On confirm reassess without edits. On stabilize stop editing until inputs or conditions change."
+}

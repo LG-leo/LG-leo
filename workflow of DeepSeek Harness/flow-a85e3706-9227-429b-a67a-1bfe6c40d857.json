@@ -1,0 +1,101 @@
+{
+  "id": "flow-a85e3706-9227-429b-a67a-1bfe6c40d857",
+  "version": 1,
+  "name": "DSF-IG/AP Note 1 - 考纲原始笔记",
+  "description": "Turn one IG/AP syllabus into an origin note: a preview pass from the syllabus, then an extend pass that expands it into the full origin note. Trigger: the user asks to build or rebuild the syllabus-based origin note for a subject. Deliverable: ORIGIN NOTE plus ORIGIN NOTE PREVIEW markdown in the subject repo.",
+  "language": "zh",
+  "rsi": {
+    "benchmark": "Syllabus-to-origin-note fidelity: every syllabus point present, numbering and Core/Supplement labels intact, no out-of-syllabus content.",
+    "metric": "syllabus point coverage and label fidelity",
+    "loss": "1 - pass rate",
+    "target": 0,
+    "window": 2
+  },
+  "nodes": [
+    {
+      "id": "input",
+      "kind": "input",
+      "position": {
+        "x": 40,
+        "y": 80
+      },
+      "data": {
+        "label": "Input",
+        "workspace": "01-input",
+        "instructions": "# Input\n\nRouting gate: collect inputs for the selected route. Benchmark gate: identify missing required values before proceeding."
+      }
+    },
+    {
+      "id": "extend-preview",
+      "kind": "agent",
+      "position": {
+        "x": 285,
+        "y": 80
+      },
+      "data": {
+        "label": "Extend: Origin Note (preview)",
+        "prompt": "Source document of this step: the syllabus handed in at the Input node.\n\nPass 1 (preview). Read the syllabus end to end and write ORIGIN NOTE (PREVIEW) for the subject:\n- keep syllabus numbering exactly as in the syllabus (top level N.x as headings) and keep Core / Supplement labels exactly as the syllabus marks them;\n- one heading per syllabus point, holding only the syllabus wording plus a one-line scope note;\n- no explanation, no examples, no exam detail yet - this is the skeleton.\n\nBenchmark gate, all observable in the written file: every syllabus point has a heading; numbering and Core / Supplement labels match the syllabus verbatim; nothing outside the syllabus appears.\n\nHand off the preview path and the section count.",
+        "workspace": "02-extend-origin-note-preview"
+      }
+    },
+    {
+      "id": "extend-origin",
+      "kind": "agent",
+      "position": {
+        "x": 530,
+        "y": 80
+      },
+      "data": {
+        "label": "Extend: Origin Note",
+        "prompt": "Source document of this step: ORIGIN NOTE (PREVIEW) from Extend: Origin Note (preview), still checked against the syllabus.\n\nPass 2 (extend). Expand the preview into ORIGIN NOTE: fill every heading with the explanation that syllabus point requires, using the syllabus terminology and a short EN-CN gloss for technical terms. Keep every preview heading, keep numbering and Core / Supplement labels unchanged, drop no syllabus point.\n\nBenchmark gate, all observable: every preview heading is still present and now carries explanatory content; no syllabus point is missing; no claim contradicts the syllabus; numbering and labels unchanged from the preview.\n\nHand off the two file paths and what the extend pass changed.",
+        "workspace": "03-extend-origin-note"
+      }
+    },
+    {
+      "id": "output",
+      "kind": "output",
+      "position": {
+        "x": 775,
+        "y": 80
+      },
+      "data": {
+        "label": "Output",
+        "workspace": "04-output",
+        "instructions": "# Output\n\nRouting gate: deliver the result in the requested format. Benchmark gate: include verification evidence and disclose unmet checks."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-input-extend-preview-1",
+      "source": "input",
+      "target": "extend-preview"
+    },
+    {
+      "id": "e-extend-preview-extend-origin-2",
+      "source": "extend-preview",
+      "target": "extend-origin"
+    },
+    {
+      "id": "e-extend-origin-output-3",
+      "source": "extend-origin",
+      "target": "output"
+    }
+  ],
+  "inputs": [
+    "input"
+  ],
+  "outputs": [
+    "output"
+  ],
+  "skillSlug": "igap-note-origin",
+  "skillDoc": "SKILL.md",
+  "workflowDoc": "WORKFLOW.md",
+  "docs": {
+    "input": "01-input/STEP.md",
+    "extend-preview": "02-extend-origin-note-preview/STEP.md",
+    "extend-origin": "03-extend-origin-note/STEP.md",
+    "output": "04-output/STEP.md"
+  },
+  "workflowContent": "# DSF-IG/AP Note 1 - 考纲原始笔记\n\nTurn one IG/AP syllabus into an origin note: a preview pass from the syllabus, then an extend pass that expands it into the full origin note. Trigger: the user asks to build or rebuild the syllabus-based origin note for a subject. Deliverable: ORIGIN NOTE plus ORIGIN NOTE PREVIEW markdown in the subject repo.\n\n## Routing gate\n\nFollow the graph in this Session. Read only the current STEP.md returned by flow_progress(status=running). Report done, failed or skipped for each step. Use flow_evaluate for gates. Never treat AND/OR/XOR as labels.\n\n<!-- deepseek-flow:structure:start -->\n## Workflow\n\n- ID: `flow-a85e3706-9227-429b-a67a-1bfe6c40d857`\n- Format version: `1`\n- Nodes: 4\n\n## RSI\n\n- Benchmark gate: Syllabus-to-origin-note fidelity: every syllabus point present, numbering and Core/Supplement labels intact, no out-of-syllabus content.\n- Metric: syllabus point coverage and label fidelity\n- Loss: 1 - pass rate (target <= 0, lower is better)\n- Stability: 2 consecutive passing evaluations on the same revision\n\n## Execution order\n\n1. [Input](01-input/STEP.md) `input` (input) · start\n2. [Extend: Origin Note (preview)](02-extend-origin-note-preview/STEP.md) `extend-preview` (agent) · from Input\n3. [Extend: Origin Note](03-extend-origin-note/STEP.md) `extend-origin` (agent) · from Extend: Origin Note (preview)\n4. [Output](04-output/STEP.md) `output` (output) · from Extend: Origin Note\n<!-- deepseek-flow:structure:end -->\n\n## Benchmark gate\n\nRequire evidence for every hard check. Report the run outcome without a step ID, then call flow_rsi. On iterate rewrite the full workflow and affected steps, never append lessons. On confirm reassess without edits. On stabilize stop editing until inputs or conditions change."
+}
