@@ -24,6 +24,8 @@
 
 [review]<-[cross topic]+[frequency in exam]&[frequency of topic in exam]+[final note]
 
+### See the (->link)[https://github.com/LG-leo/LG-leo/tree/main/workflow%20of%20DeepSeek%20Harness]
+
 ## 2. 首学、二学、复习各做什么
 
 - **首学**：按章节优先级，用预览版笔记学完一个小块，马上做一两道对应的真题。把反馈记具体，例如「我懂定义，但在图里认不出来」或「我知道结果，却说不出中间那一步」。
